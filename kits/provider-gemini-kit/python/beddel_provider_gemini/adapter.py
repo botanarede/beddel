@@ -5,8 +5,8 @@ the ``google-genai`` SDK, enabling direct access to Gemini models without
 the LiteLLM intermediary.
 
 Authentication is resolved from the ``GOOGLE_API_KEY`` environment variable
-first; if absent, the client falls back to Application Default Credentials
-(ADC).
+first, then ``GEMINI_API_KEY``; if neither is set, the client falls back to
+Application Default Credentials (ADC).
 
 .. _google-genai: https://pypi.org/project/google-genai/
 """
@@ -54,11 +54,13 @@ class GeminiLLMProvider(ILLMProvider):
     Authentication resolution order:
 
     1. ``GOOGLE_API_KEY`` environment variable — passed as ``api_key``.
-    2. Application Default Credentials (ADC) — automatic fallback.
+    2. ``GEMINI_API_KEY`` environment variable — passed as ``api_key``.
+    3. Application Default Credentials (ADC) — automatic fallback.
 
     Args:
         api_key: Optional explicit API key. When ``None``, the constructor
-            checks ``GOOGLE_API_KEY`` env var, then falls back to ADC.
+            checks the ``GOOGLE_API_KEY`` env var, then ``GEMINI_API_KEY``,
+            then falls back to ADC.
 
     Example::
 
@@ -78,7 +80,11 @@ class GeminiLLMProvider(ILLMProvider):
             )
             raise ImportError(msg)
 
-        resolved_key = api_key or os.environ.get("GOOGLE_API_KEY")
+        resolved_key = (
+            api_key
+            or os.environ.get("GOOGLE_API_KEY")
+            or os.environ.get("GEMINI_API_KEY")
+        )
         if resolved_key:
             self._client = genai.Client(api_key=resolved_key)
         else:

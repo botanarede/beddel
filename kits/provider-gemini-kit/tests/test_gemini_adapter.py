@@ -91,6 +91,29 @@ class TestConstruction:
         mock_genai.Client.assert_called_once_with(api_key="test-key-123")
 
     @patch("beddel_provider_gemini.adapter.genai")
+    def test_construction_with_gemini_api_key_env_var(
+        self, mock_genai: MagicMock
+    ) -> None:
+        """Constructor falls back to GEMINI_API_KEY when GOOGLE_API_KEY is unset."""
+        mock_genai.Client.return_value = MagicMock()
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "gemini-key-456"}, clear=True):
+            GeminiLLMProvider()
+
+        mock_genai.Client.assert_called_once_with(api_key="gemini-key-456")
+
+    @patch("beddel_provider_gemini.adapter.genai")
+    def test_construction_google_api_key_wins_over_gemini_api_key(
+        self, mock_genai: MagicMock
+    ) -> None:
+        """GOOGLE_API_KEY takes precedence when both env vars are set."""
+        mock_genai.Client.return_value = MagicMock()
+        env = {"GOOGLE_API_KEY": "google-key", "GEMINI_API_KEY": "gemini-key"}
+        with patch.dict("os.environ", env, clear=True):
+            GeminiLLMProvider()
+
+        mock_genai.Client.assert_called_once_with(api_key="google-key")
+
+    @patch("beddel_provider_gemini.adapter.genai")
     def test_construction_without_api_key_adc_fallback(self, mock_genai: MagicMock) -> None:
         """Constructor falls back to ADC when no API key is available."""
         mock_genai.Client.return_value = MagicMock()

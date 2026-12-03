@@ -25,7 +25,7 @@ pip install beddel[provider-gemini]
 ```python
 from beddel_provider_gemini.adapter import GeminiLLMProvider
 
-# Uses GOOGLE_API_KEY env var, or falls back to ADC
+# Uses GOOGLE_API_KEY, then GEMINI_API_KEY, or falls back to ADC
 provider = GeminiLLMProvider()
 
 # Single-turn completion
@@ -50,11 +50,12 @@ async for chunk in provider.stream(
 | Method | Description |
 |--------|-------------|
 | `GOOGLE_API_KEY` env var | Checked first; passed as `api_key` to the client |
-| Application Default Credentials (ADC) | Fallback when no API key is set |
+| `GEMINI_API_KEY` env var | Checked second, when `GOOGLE_API_KEY` is unset; passed as `api_key` |
+| Application Default Credentials (ADC) | Fallback when neither API key is set |
 
 ### Vertex AI ADC
 
-When no `GOOGLE_API_KEY` is set, the adapter falls back to Vertex AI mode using Application Default Credentials:
+When neither `GOOGLE_API_KEY` nor `GEMINI_API_KEY` is set, the adapter falls back to Vertex AI mode using Application Default Credentials:
 
 ```python
 # Set GCP project (required for Vertex AI)
